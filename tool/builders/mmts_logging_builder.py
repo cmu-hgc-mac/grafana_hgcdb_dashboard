@@ -30,6 +30,7 @@ class MMTSLoggingBuilder:
             "links": [],
             "panels": [
                 self.temperature_dewpoint_panel({"h": 12, "w": 24, "x": 0, "y": 0}, batch_only=False),
+                self.absolute_humidity_panel({"h": 9, "w": 24, "x": 0, "y": 12}),
                 {
                     "datasource": {
                         "type": "grafana-postgresql-datasource",
@@ -43,7 +44,7 @@ class MMTSLoggingBuilder:
                         "h": 9,
                         "w": 24,
                         "x": 0,
-                        "y": 12
+                        "y": 21
                     },
                     "fieldConfig": {
                         "defaults": {
@@ -199,7 +200,7 @@ ORDER BY 1;""",
                         "h": 9,
                         "w": 24,
                         "x": 0,
-                        "y": 21
+                        "y": 30
                     },
                     "fieldConfig": {
                         "defaults": {
@@ -854,3 +855,147 @@ ORDER BY 1;""",
         panel["fieldConfig"]["defaults"]["custom"]["axisLabel"] = "Temperature / Dewpoint (°C)"
 
         return panel
+
+    def absolute_humidity_panel(self, gridPos: dict) -> dict:
+        return {
+                                "datasource": {
+                                    "type": "grafana-postgresql-datasource",
+                                    "uid": self.datasource_uid
+                                },
+                                "id": 5,
+                                "title": "Absolute Humidity",
+                                "description": "",
+                                "links": [],
+                                "gridPos": gridPos,
+                                "fieldConfig": {
+                                    "defaults": {
+                                        "custom": {
+                                            "drawStyle": "line",
+                                            "lineInterpolation": "linear",
+                                            "barAlignment": 0,
+                                            "barWidthFactor": 0.6,
+                                            "lineWidth": 2,
+                                            "fillOpacity": 0,
+                                            "gradientMode": "none",
+                                            "spanNulls": False,
+                                            "insertNulls": False,
+                                            "showPoints": "auto",
+                                            "showValues": False,
+                                            "pointSize": 1,
+                                            "stacking": {
+                                                "mode": "none",
+                                                "group": "A"
+                                            },
+                                            "axisPlacement": "auto",
+                                            "axisLabel": "Absolute Humidity (g/m³)",
+                                            "axisColorMode": "text",
+                                            "axisBorderShow": False,
+                                            "scaleDistribution": {
+                                                "type": "linear"
+                                            },
+                                            "axisCenteredZero": False,
+                                            "hideFrom": {
+                                                "tooltip": False,
+                                                "viz": False,
+                                                "legend": False
+                                            },
+                                            "thresholdsStyle": {
+                                                "mode": "off"
+                                            }
+                                        },
+                                        "color": {
+                                            "mode": "palette-classic"
+                                        }
+                                    },
+                                    "overrides": []
+                                },
+                                "options": {
+                                    "tooltip": {
+                                        "mode": "single",
+                                        "sort": "none",
+                                        "hideZeros": False
+                                    },
+                                    "legend": {
+                                        "showLegend": True,
+                                        "displayMode": "list",
+                                        "placement": "bottom",
+                                        "calcs": []
+                                    },
+                                    "annotations": {
+                                        "multiLane": False,
+                                        "clustering": -1
+                                    }
+                                },
+                                "pluginVersion": "12.0.0",
+                                "type": "timeseries",
+                                "targets": [
+                                    {
+                                        "datasource": {
+                                            "type": "grafana-postgresql-datasource",
+                                            "uid": self.datasource_uid
+                                        },
+                                        "editorMode": "code",
+                                        "format": "time_series",
+                                        "rawQuery": True,
+                                        "rawSql": f"""
+        WITH pairs AS (
+            SELECT d.log_timestamp AT TIME ZONE '{self.timezone}' AS "time",
+                   d.value AS td,
+                   t.value AS t
+            FROM mmts_sensors_logging d
+            JOIN mmts_sensors_logging t ON d.log_timestamp = t.log_timestamp
+            WHERE $__timeFilter(d.log_timestamp AT TIME ZONE '{self.timezone}')
+              AND d.device_name = 'DMT-02' AND d.metric = 'dewpoint_C'
+              AND t.device_name = 'Chiller-01' AND t.metric = 'temperature_C'
+        ),
+        rh AS (
+            SELECT *,
+                   exp(18.678 * td / (257.14 + td) + (t / 234.5 - 18.678) * (t / (257.14 + t))) AS h
+            FROM pairs
+        ),
+        theta AS (
+            SELECT *,
+                   (t + 273.15)
+                   - (0.49313580 * power(t + 273.15, 0)
+                   + (-0.46094296e-2 * power(t + 273.15, 1))
+                   + (0.13746454e-4 * power(t + 273.15, 2))
+                   + (-0.12743214e-7 * power(t + 273.15, 3))) AS th
+            FROM rh
+        ),
+        pws AS (
+            SELECT *,
+                   exp(-0.58002206e4 / th
+                       + 0.13914993e1
+                       + (-0.48640239e-1 * th)
+                       + 0.41764768e-4 * power(th, 2)
+                       + (-0.14452093e-7 * power(th, 3))
+                       + 6.5459673 * ln(th)) AS p_ws
+            FROM theta
+        )
+        SELECT "time",
+               216.679 * (h * p_ws / 100) / (t + 273.15) AS value,
+               'Absolute Humidity' AS metric
+        FROM pws
+        ORDER BY 1;""",
+                                        "refId": "A",
+                                        "hidden": False,
+                                        "sql": {
+                                            "columns": [
+                                                {
+                                                    "parameters": [],
+                                                    "type": "function"
+                                                }
+                                            ],
+                                            "groupBy": [
+                                                {
+                                                    "property": {
+                                                        "type": "string"
+                                                    },
+                                                    "type": "groupBy"
+                                                }
+                                            ],
+                                            "limit": 50
+                                        }
+                                    }
+                                ]
+                            }
