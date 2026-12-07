@@ -134,6 +134,13 @@ ORDER BY module_no DESC, mod_qc_no DESC"""
                         },
                         {
                             "options": {
+                                "pattern": ".+",
+                                "result": {"color": "purple", "index": 5}
+                            },
+                            "type": "regex"
+                        },
+                        {
+                            "options": {
                                 "match": "null",
                                 "result": {"color": "transparent", "index": 4}
                             },

@@ -873,6 +873,16 @@ class ModuleAssemblyBuilder:
                   },
                   {
                     "options": {
+                      "pattern": ".+",
+                      "result": {
+                        "color": "purple",
+                        "index": 5
+                      }
+                    },
+                    "type": "regex"
+                  },
+                  {
+                    "options": {
                       "match": "null",
                       "result": {
                         "color": "transparent",
@@ -924,6 +934,16 @@ class ModuleAssemblyBuilder:
                       }
                     },
                     "type": "value"
+                  },
+                  {
+                    "options": {
+                      "pattern": ".+",
+                      "result": {
+                        "color": "purple",
+                        "index": 5
+                      }
+                    },
+                    "type": "regex"
                   },
                   {
                     "options": {
