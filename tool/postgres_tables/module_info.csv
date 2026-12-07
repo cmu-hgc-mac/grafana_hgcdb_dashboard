@@ -28,3 +28,7 @@ shipped_datetime,TIMESTAMP,timestamp when box with this module is packed in a co
 dead_pad_to_be_ground,SMALLINT[],aggregate from the module pedestal tests based on criteria defined in the testing software,,
 noisy_pad_to_be_ground,SMALLINT[],aggregate from the module pedestal tests based on criteria defined in the testing software,,
 pad_to_attempt_rebond,SMALLINT[],aggregate from the module pedestal tests based on criteria defined in the testing software,,
+damage_to_module,BOOLEAN,indicator for whether module is damaged--TRUE if damaged and FALSE if not,,
+box_number,TEXT,ID number for each box that modules are placed in (e.g. CMU-B1 for first box packaged at CMU),,
+position_in_box,TEXT,position identifier for each module in the box (e.g. 1: Bottom Right | 2: Bottom Right | 3: Middle Left | 4: Middle Right | 5: Top Right | 6: Top Left) NOTE: Placed in reverse in shipping tool,, 
+shipment_number,TEXT,shipment in which module is placed (e.g. CMU-C1 for first crate packaged at CMU | CMU-X3 for third container packaged at CMU),,
