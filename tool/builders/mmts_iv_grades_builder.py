@@ -32,7 +32,7 @@ class MMTSIVGradesBuilder:
                 AND status_desc ILIKE '%bolted%'
                 AND ('${{batch_name}}' = '' OR batch_name ILIKE '%' || '${{batch_name}}' || '%')
                 AND ('${{iteration}}' = '' OR iteration ILIKE '%' || '${{iteration}}' || '%')
-                AND grade IN ('A', 'B', 'C', 'F')
+                AND grade IS NOT NULL
             GROUP BY station_name
         ),
         stacked AS (
@@ -42,7 +42,7 @@ class MMTSIVGradesBuilder:
                     COALESCE(grade, 'NULL') || ':' || grade_count::text ||
                         CASE WHEN '${{show_module_names}}' = 'true' THEN ' [' || module_names || ']' ELSE '' END,
                     E'\\n'
-                    ORDER BY CASE grade WHEN 'A' THEN 1 WHEN 'B' THEN 2 WHEN 'C' THEN 3 WHEN 'F' THEN 4 ELSE 5 END
+                    ORDER BY CASE grade WHEN 'A' THEN 1 WHEN 'B' THEN 2 WHEN 'C' THEN 3 WHEN 'F' THEN 4 ELSE 5 END, grade
                 ) AS grade_counts,
                 (ARRAY_AGG(grade ORDER BY grade_count DESC, grade))[1] AS dominant_grade,
                 SUM(grade_count) AS total_count
@@ -246,20 +246,15 @@ class MMTSIVGradesBuilder:
                     },
                     {
                         "current": {"text": "All", "value": ["$__all"]},
+                        "datasource": {"type": "postgres", "uid": self.datasource_uid},
                         "includeAll": True,
                         "label": "grade",
                         "multi": True,
                         "name": "grade",
-                        "options": [
-                            {"selected": True, "text": "All", "value": "$__all"},
-                            {"selected": False, "text": "A", "value": "A"},
-                            {"selected": False, "text": "B", "value": "B"},
-                            {"selected": False, "text": "C", "value": "C"},
-                            {"selected": False, "text": "F", "value": "F"},
-                            {"selected": False, "text": "NULL", "value": "NULL"}
-                        ],
-                        "query": "A,B,C,F,NULL",
-                        "type": "custom"
+                        "options": [],
+                        "query": "\n            SELECT DISTINCT grade::text FROM module_iv_test \n            UNION\n            SELECT 'NULL'\n            ORDER BY grade\n            ",
+                        "refresh": 1,
+                        "type": "query"
                     },
                     {
                         "current": {"text": "false", "value": "false"},

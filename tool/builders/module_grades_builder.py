@@ -85,14 +85,13 @@ latest_uninstallable_modules AS (
 ),
 grade_order AS (
     SELECT module_name,
-        MIN(CASE final_grade WHEN 'A' THEN 1 WHEN 'B' THEN 2 WHEN 'C' THEN 3 WHEN 'F' THEN 4 END) AS best_grade_rank,
-        MAX(CASE final_grade WHEN 'A' THEN 1 WHEN 'B' THEN 2 WHEN 'C' THEN 3 WHEN 'F' THEN 4 END) AS worst_grade_rank
+        COUNT(DISTINCT final_grade) AS distinct_grade_count
     FROM ranked
     WHERE final_grade IS NOT NULL
     GROUP BY module_name
 ),
 deteriorated_modules AS (
-    SELECT module_name FROM grade_order WHERE worst_grade_rank > best_grade_rank
+    SELECT module_name FROM grade_order WHERE distinct_grade_count > 1
 ),
 filtered AS (
     SELECT * FROM (
