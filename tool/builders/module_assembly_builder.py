@@ -390,10 +390,30 @@ class ModuleAssemblyBuilder:
                             "value": [
                             {
                                 "options": {
+                                "match": "null",
+                                "result": {
+                                    "color": "red",
+                                    "index": 0
+                                }
+                                },
+                                "type": "special"
+                            },
+                            {
+                                "options": {
+                                "match": "empty",
+                                "result": {
+                                    "color": "red",
+                                    "index": 1
+                                }
+                                },
+                                "type": "special"
+                            },
+                            {
+                                "options": {
                                 "pattern": ".+",
                                 "result": {
                                     "color": "green",
-                                    "index": 0
+                                    "index": 2
                                 }
                                 },
                                 "type": "regex"
