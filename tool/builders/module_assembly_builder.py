@@ -166,6 +166,7 @@ class ModuleAssemblyBuilder:
             OR ('${self.test_status}' = 'Untested at < 0°C' AND NOT EXISTS (SELECT 1 FROM module_iv_test WHERE module_iv_test.module_name = temp_table_0.module_name AND (module_iv_test.status = 7 OR module_iv_test.status = 8) AND module_iv_test.temp_c::numeric < 0))
             OR ('${self.test_status}' = 'Untested at > 0°C' AND NOT EXISTS (SELECT 1 FROM module_iv_test WHERE module_iv_test.module_name = temp_table_0.module_name AND (module_iv_test.status = 7 OR module_iv_test.status = 8) AND module_iv_test.temp_c::numeric > 0))
             OR ('${self.test_status}' = 'Pedestal test missing post thermal cycling' AND temp_table_0.thermal_cycle_date IS NOT NULL AND temp_table_8.module_name IS NULL)
+            OR ('${self.test_status}' = 'Pedestal test present post thermal cycling' AND temp_table_0.thermal_cycle_date IS NOT NULL AND temp_table_8.module_name IS NOT NULL)
           )
           AND (
             '${self.cure_temp}' = 'All'
@@ -1411,9 +1412,14 @@ class ModuleAssemblyBuilder:
                             "selected": False,
                             "text": "Pedestal test missing post thermal cycling",
                             "value": "Pedestal test missing post thermal cycling"
+                        },
+                        {
+                            "selected": False,
+                            "text": "Pedestal test present post thermal cycling",
+                            "value": "Pedestal test present post thermal cycling"
                         }
                     ],
-                    "query": "All,Tested,Untested,Tested at < 0°C,Tested at > 0°C,Untested at < 0°C,Untested at > 0°C,Pedestal test missing post thermal cycling",
+                    "query": "All,Tested,Untested,Tested at < 0°C,Tested at > 0°C,Untested at < 0°C,Untested at > 0°C,Pedestal test missing post thermal cycling,Pedestal test present post thermal cycling",
                     "type": "custom"
                 }
                 ]
