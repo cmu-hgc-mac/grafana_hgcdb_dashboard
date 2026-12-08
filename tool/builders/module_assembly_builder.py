@@ -79,6 +79,16 @@ class ModuleAssemblyBuilder:
                 FROM front_wirebond
                 WHERE date_bond IS NOT NULL AND time_bond IS NOT NULL
                 ORDER BY module_name, (date_bond + time_bond) DESC
+                ),
+
+                temp_table_8 AS (
+                SELECT module_pedestal_test.module_name,
+                    MAX(module_pedestal_test.date_test) AS date_test
+                FROM module_pedestal_test
+                JOIN temp_table_0 ON module_pedestal_test.module_name = temp_table_0.module_name
+                WHERE temp_table_0.thermal_cycle_date IS NOT NULL
+                AND module_pedestal_test.date_test >= temp_table_0.thermal_cycle_date
+                GROUP BY module_pedestal_test.module_name
                 )
         SELECT
             ROW_NUMBER() OVER (ORDER BY temp_table_0.module_no DESC) AS no,
@@ -105,6 +115,7 @@ class ModuleAssemblyBuilder:
             temp_table_0.thermal_cycle_count::text,
             temp_table_2.date_test::text AS test_iv,
             temp_table_3.date_test::text AS test_ped,
+            temp_table_8.date_test::text AS test_ped_post_thermal,
             COALESCE(temp_table_0.xml_upload_success::text, 'Yet to Upload') AS xml_build_upload_success,
             temp_table_0.packed_datetime::text,
             temp_table_0.shipped_datetime::text,
@@ -119,6 +130,7 @@ class ModuleAssemblyBuilder:
         LEFT JOIN temp_table_5 ON temp_table_0.module_name = temp_table_5.module_name
         LEFT JOIN temp_table_6 ON temp_table_0.module_name = temp_table_6.module_name
         LEFT JOIN temp_table_7 ON temp_table_0.module_name = temp_table_7.module_name
+        LEFT JOIN temp_table_8 ON temp_table_0.module_name = temp_table_8.module_name
         WHERE
                 ('All' = ANY(ARRAY[${self.bp_material}]) OR 
                 (temp_table_0.bp_material IS NULL AND 'NULL' = ANY(ARRAY[${self.bp_material}])) OR 
@@ -153,6 +165,7 @@ class ModuleAssemblyBuilder:
             OR ('${self.test_status}' = 'Tested at > 0°C' AND (temp_table_2.module_name IS NOT NULL OR temp_table_3.module_name IS NOT NULL) AND EXISTS (SELECT 1 FROM module_iv_test WHERE module_iv_test.module_name = temp_table_0.module_name AND (module_iv_test.status = 7 OR module_iv_test.status = 8) AND module_iv_test.temp_c::numeric > 0))
             OR ('${self.test_status}' = 'Untested at < 0°C' AND NOT EXISTS (SELECT 1 FROM module_iv_test WHERE module_iv_test.module_name = temp_table_0.module_name AND (module_iv_test.status = 7 OR module_iv_test.status = 8) AND module_iv_test.temp_c::numeric < 0))
             OR ('${self.test_status}' = 'Untested at > 0°C' AND NOT EXISTS (SELECT 1 FROM module_iv_test WHERE module_iv_test.module_name = temp_table_0.module_name AND (module_iv_test.status = 7 OR module_iv_test.status = 8) AND module_iv_test.temp_c::numeric > 0))
+            OR ('${self.test_status}' = 'Pedestal test missing post thermal cycling' AND temp_table_0.thermal_cycle_date IS NOT NULL AND temp_table_8.module_name IS NULL)
           )
           AND (
             '${self.cure_temp}' = 'All'
@@ -348,6 +361,39 @@ class ModuleAssemblyBuilder:
                                 "result": {
                                     "color": "green",
                                     "index": 2
+                                }
+                                },
+                                "type": "regex"
+                            }
+                            ]
+                        }
+                        ]
+                    },
+                    {
+                        "matcher": {
+                        "id": "byName",
+                        "options": "test_ped_post_thermal"
+                        },
+                        "properties": [
+                        {
+                            "id": "custom.width",
+                            "value": 160
+                        },
+                        {
+                            "id": "custom.cellOptions",
+                            "value": {
+                            "type": "color-background"
+                            }
+                        },
+                        {
+                            "id": "mappings",
+                            "value": [
+                            {
+                                "options": {
+                                "pattern": ".+",
+                                "result": {
+                                    "color": "green",
+                                    "index": 0
                                 }
                                 },
                                 "type": "regex"
@@ -1340,9 +1386,14 @@ class ModuleAssemblyBuilder:
                             "selected": False,
                             "text": "Untested at > 0°C",
                             "value": "Untested at > 0°C"
+                        },
+                        {
+                            "selected": False,
+                            "text": "Pedestal test missing post thermal cycling",
+                            "value": "Pedestal test missing post thermal cycling"
                         }
                     ],
-                    "query": "All,Tested,Untested,Tested at < 0°C,Tested at > 0°C,Untested at < 0°C,Untested at > 0°C",
+                    "query": "All,Tested,Untested,Tested at < 0°C,Tested at > 0°C,Untested at < 0°C,Untested at > 0°C,Pedestal test missing post thermal cycling",
                     "type": "custom"
                 }
                 ]
