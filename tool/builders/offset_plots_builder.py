@@ -166,6 +166,24 @@ class OffsetPlotsBuilder:
         FROM proto_inspect
         """ + self.proto_filter_sql
 
+        self.module_grade_sql = """
+        SELECT module_inspect.grade AS grade, COUNT(*) AS count
+        FROM module_inspect
+        """ + self.module_filter_sql + """
+          AND module_inspect.grade IS NOT NULL
+        GROUP BY module_inspect.grade
+        ORDER BY module_inspect.grade
+        """
+
+        self.proto_grade_sql = """
+        SELECT proto_inspect.grade AS grade, COUNT(*) AS count
+        FROM proto_inspect
+        """ + self.proto_filter_sql + """
+          AND proto_inspect.grade IS NOT NULL
+        GROUP BY proto_inspect.grade
+        ORDER BY proto_inspect.grade
+        """
+
         self.module_angular_offset_sql = """
         SELECT module_inspect.ang_offset_deg
         FROM module_inspect
@@ -2209,6 +2227,46 @@ class OffsetPlotsBuilder:
             panel["gridPos"] = {**panel["gridPos"], "y": flatness_y}
             panel["targets"][0]["rawSql"] = sql
             dashboard_json["panels"].append(panel)
+
+        # Grade charts (module and protomodule) at the end of the page.
+        # The bars come from whatever grades exist in the data.
+        grade_y = max(p["gridPos"]["y"] + p["gridPos"]["h"] for p in dashboard_json["panels"])
+        for title, sql, x in [("Module Grades", self.module_grade_sql, 0), ("Proto Grades", self.proto_grade_sql, 12)]:
+            dashboard_json["panels"].append({
+                "id": next_id,
+                "type": "barchart",
+                "title": title,
+                "gridPos": {"x": x, "y": grade_y, "h": 8, "w": 12},
+                "datasource": {"type": "grafana-postgresql-datasource", "uid": self.datasource_uid},
+                "fieldConfig": {
+                    "defaults": {
+                        "color": {"mode": "palette-classic"},
+                        "custom": {"fillOpacity": 80, "lineWidth": 1, "gradientMode": "none"},
+                        "decimals": 0,
+                        "mappings": []
+                    },
+                    "overrides": []
+                },
+                "options": {
+                    "orientation": "auto",
+                    "showValue": "auto",
+                    "stacking": "none",
+                    "xTickLabelRotation": 0,
+                    "barWidth": 0.97,
+                    "groupWidth": 0.7,
+                    "legend": {"showLegend": False, "displayMode": "list", "placement": "bottom", "calcs": []},
+                    "tooltip": {"mode": "single", "sort": "none"}
+                },
+                "targets": [{
+                    "datasource": {"type": "grafana-postgresql-datasource", "uid": self.datasource_uid},
+                    "editorMode": "code",
+                    "format": "table",
+                    "rawQuery": True,
+                    "rawSql": sql,
+                    "refId": "A"
+                }]
+            })
+            next_id += 1
 
         # Filters that the inspection statistics pages have
         filter_builder = FilterBuilder(self.datasource_uid)
