@@ -78,7 +78,7 @@ class WelcomeBuilder:
         # laid out left to right, COLUMNS per row.
         sections = self.get_sections()
         col_width = GRID_WIDTH // COLUMNS
-        height = max((len(links) for _, links in sections), default=1) + 3
+        height = max((len(links) for _, links in sections), default=1) + 2
         for i, (title, links) in enumerate(sections):
             row, col = divmod(i, COLUMNS)
             content = "\n".join(f"- [{t}](/d/{uid})" for t, uid in links)
