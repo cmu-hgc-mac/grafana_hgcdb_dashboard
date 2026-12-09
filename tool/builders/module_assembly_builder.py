@@ -1430,8 +1430,8 @@ class ModuleAssemblyBuilder:
             },
             "timepicker": {},
             "timezone": "browser",
-            "title": "Module Assembly (stages table)",
-            "uid": "module-assembly-stages-table",
+            "title": "Module Assembly, Testing, & Shipping (table)",
+            "uid": create_uid("Module Assembly, Testing, & Shipping (table)"),
             "version": 14
             }
 

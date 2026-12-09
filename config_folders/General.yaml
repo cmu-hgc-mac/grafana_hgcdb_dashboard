@@ -15,7 +15,7 @@ dashboards:
         filters: {"module_info": []}
         distinct:
 
-  - title: "Module Assembly (stages table)"
+  - title: "Module Assembly, Testing, & Shipping (table)"
     panels:
       - title: "Module Assmebly"
         table: "module_info"
@@ -25,9 +25,9 @@ dashboards:
         filters: {"module_info": []}
         distinct:
 
-  - title: "XML Upload Status"
+  - title: "XML Upload Status (table)"
     panels:
-      - title: "XML Upload Status"
+      - title: "XML Upload Status (table)"
         table: "xml_upload_status"
         chart_type: "table"
         condition:
@@ -43,4 +43,14 @@ dashboards:
         condition:
         groupby: []
         filters: {"module_info": []}
+        distinct:
+
+  - title: "Module Grades (table)"
+    panels:
+      - title: "Module Grades (table)"
+        table: "module_qc_summary"
+        chart_type: "table"
+        condition:
+        groupby: []
+        filters: {"module_qc_summary": []}
         distinct:

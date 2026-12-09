@@ -1,8 +1,11 @@
+import copy
+
 from tool.helper import *
+from tool.builders.filter_builder import FilterBuilder
 class OffsetPlotsBuilder:
     def __init__(self, datasource_uid, timezone = 'America/New_York'):
         self.datasource_uid = datasource_uid
-        self.dashboard_uid = create_uid("Offset Plots")
+        self.dashboard_uid = create_uid("(Proto)Module Assembly Offsets")
         self.timezone = f"{timezone}"
         self.bp_material = "{bp_material}"
         self.resolution = "{resolution}"
@@ -12,6 +15,8 @@ class OffsetPlotsBuilder:
         self.grade = "{grade}"
         self.put_position = "{put_position}"
         self.ass_tray_id = "{ass_tray_id}"
+        self.wirebond_status = "{wirebond_status}"
+        self.shipping_status = "{shipping_status}"
 
         self.module_filter_sql = f"""
         LEFT JOIN module_info ON module_inspect.module_name = module_info.module_name
@@ -51,6 +56,14 @@ class OffsetPlotsBuilder:
                 ('All' = ANY(ARRAY[${self.ass_tray_id}]) OR
                 (proto_assembly.ass_tray_id IS NULL AND 'NULL' = ANY(ARRAY[${self.ass_tray_id}])) OR
                 proto_assembly.ass_tray_id::text = ANY(ARRAY[${self.ass_tray_id}]))
+          AND
+                ('All' = ANY(ARRAY[${self.wirebond_status}]) OR
+                (module_info.wb_front IS NULL AND 'not front bonded' = ANY(ARRAY[${self.wirebond_status}])) OR
+                (module_info.wb_front IS NOT NULL AND 'front bonded' = ANY(ARRAY[${self.wirebond_status}])))
+          AND
+                ('All' = ANY(ARRAY[${self.shipping_status}]) OR
+                (module_info.shipped_datetime IS NULL AND 'not shipped' = ANY(ARRAY[${self.shipping_status}])) OR
+                (module_info.shipped_datetime IS NOT NULL AND 'shipped' = ANY(ARRAY[${self.shipping_status}])))
         """
 
         self.proto_filter_sql = f"""
@@ -91,6 +104,14 @@ class OffsetPlotsBuilder:
                 ('All' = ANY(ARRAY[${self.ass_tray_id}]) OR
                 (proto_assembly.ass_tray_id IS NULL AND 'NULL' = ANY(ARRAY[${self.ass_tray_id}])) OR
                 proto_assembly.ass_tray_id::text = ANY(ARRAY[${self.ass_tray_id}]))
+          AND
+                ('All' = ANY(ARRAY[${self.wirebond_status}]) OR
+                (module_info.wb_front IS NULL AND 'not front bonded' = ANY(ARRAY[${self.wirebond_status}])) OR
+                (module_info.wb_front IS NOT NULL AND 'front bonded' = ANY(ARRAY[${self.wirebond_status}])))
+          AND
+                ('All' = ANY(ARRAY[${self.shipping_status}]) OR
+                (module_info.shipped_datetime IS NULL AND 'not shipped' = ANY(ARRAY[${self.shipping_status}])) OR
+                (module_info.shipped_datetime IS NOT NULL AND 'shipped' = ANY(ARRAY[${self.shipping_status}])))
         """
 
         self.module_offset_sql = """
@@ -132,6 +153,16 @@ class OffsetPlotsBuilder:
 
         self.proto_avg_thickness_sql = """
         SELECT proto_inspect.avg_thickness
+        FROM proto_inspect
+        """ + self.proto_filter_sql
+
+        self.module_flatness_sql = """
+        SELECT module_inspect.flatness
+        FROM module_inspect
+        """ + self.module_filter_sql
+
+        self.proto_flatness_sql = """
+        SELECT proto_inspect.flatness
         FROM proto_inspect
         """ + self.proto_filter_sql
 
@@ -2152,9 +2183,33 @@ class OffsetPlotsBuilder:
             },
             "timepicker": {},
             "timezone": "browser",
-            "title": "Offset Plots",
+            "title": "(Proto)Module Assembly Offsets",
             "uid": f"{self.dashboard_uid}",
             "version": 1
         }
+
+        # Flatness histograms: copies of the average thickness ones, one row below the angular offsets
+        next_id = max(p.get("id", 0) for p in dashboard_json["panels"]) + 1
+        flatness_panels = [
+            ("Module Average Thickness (mm)", "Module Flatness (mm)", self.module_flatness_sql, 0),
+            ("Proto Average Thickness (mm)", "Proto Flatness (mm)", self.proto_flatness_sql, 12),
+        ]
+        bottom = max(p["gridPos"]["y"] + p["gridPos"]["h"] for p in dashboard_json["panels"])
+        for source_title, title, sql, x in flatness_panels:
+            source = next(p for p in dashboard_json["panels"] if p.get("title") == source_title)
+            panel = copy.deepcopy(source)
+            panel["id"] = next_id
+            next_id += 1
+            panel["title"] = title
+            panel["gridPos"] = {**panel["gridPos"], "x": x, "y": bottom}
+            panel["targets"][0]["rawSql"] = sql
+            dashboard_json["panels"].append(panel)
+
+        # Filters that the inspection statistics pages have
+        filter_builder = FilterBuilder(self.datasource_uid)
+        for filter_name in ["wirebond_status", "shipping_status"]:
+            dashboard_json["templating"]["list"].append(
+                filter_builder.generate_filter(filter_name, filter_builder.generate_filterSQL(filter_name, "module_info"))
+            )
 
         return dashboard_json

@@ -1059,6 +1059,30 @@ class GeneralInfoBuilder:
                             "value": 140
                         }
                         ]
+                    },
+                    {
+                        "matcher": {
+                        "id": "byName",
+                        "options": "Total Graded"
+                        },
+                        "properties": [
+                        {
+                            "id": "custom.width",
+                            "value": 140
+                        }
+                        ]
+                    },
+                    {
+                        "matcher": {
+                        "id": "byName",
+                        "options": "% Installable (graded)"
+                        },
+                        "properties": [
+                        {
+                            "id": "custom.width",
+                            "value": 220
+                        }
+                        ]
                     }
                     ]
                 },
@@ -1084,7 +1108,7 @@ class GeneralInfoBuilder:
                     "editorMode": "code",
                     "format": "table",
                     "rawQuery": True,
-                    "rawSql": "WITH filtered_module_info AS (\n    SELECT\n        module_name\n    FROM module_info\n    WHERE\n        ('All' = ANY(ARRAY[${bp_material}]) OR\n            (bp_material IS NULL AND 'NULL' = ANY(ARRAY[${bp_material}])) OR\n            bp_material::text = ANY(ARRAY[${bp_material}]))\n        AND\n            ('All' = ANY(ARRAY[${resolution}]) OR\n            (resolution IS NULL AND 'NULL' = ANY(ARRAY[${resolution}])) OR\n            resolution::text = ANY(ARRAY[${resolution}]))\n        AND\n            ('All' = ANY(ARRAY[${roc_version}]) OR\n            (roc_version IS NULL AND 'NULL' = ANY(ARRAY[${roc_version}])) OR\n            roc_version::text = ANY(ARRAY[${roc_version}]))\n        AND\n            ('All' = ANY(ARRAY[${sen_thickness}]) OR\n            (sen_thickness IS NULL AND 'NULL' = ANY(ARRAY[${sen_thickness}])) OR\n            sen_thickness::text = ANY(ARRAY[${sen_thickness}]))\n        AND\n            ('All' = ANY(ARRAY[${geometry}]) OR\n            (geometry IS NULL AND 'NULL' = ANY(ARRAY[${geometry}])) OR\n            geometry::text = ANY(ARRAY[${geometry}]))\n        AND $__timeFilter(assembled)\n        AND assembled IS NOT NULL\n),\nlatest_qc AS (\n    SELECT DISTINCT ON (q.module_name)\n        q.module_name,\n        q.final_grade\n    FROM module_qc_summary q\n    JOIN filtered_module_info f ON q.module_name = f.module_name\n    ORDER BY q.module_name, q.mod_qc_no DESC\n)\nSELECT\n    COALESCE(SUBSTRING(f.module_name, 4, 6), 'All') AS \"Series\",\n    COUNT(*) AS \"Total Assembled\",\n    ${grade_cols:raw},\n    COUNT(CASE WHEN lq.final_grade IS NULL THEN 1 END) AS \"NULL\",\n    COUNT(CASE WHEN lq.final_grade IN ('A', 'B') THEN 1 END) AS \"A+B (Installable)\",\n    CASE WHEN COUNT(lq.final_grade) = 0 THEN '0.0%' ELSE ROUND(COUNT(CASE WHEN lq.final_grade IN ('A', 'B') THEN 1 END) * 100.0 / COUNT(lq.final_grade), 1)::text || '%' END AS \"% Installable (graded)\"\nFROM filtered_module_info f\nLEFT JOIN latest_qc lq ON f.module_name = lq.module_name\nWHERE\n('All' = ANY(ARRAY[${final_grade}]) OR\n (lq.final_grade IS NULL AND 'NULL' = ANY(ARRAY[${final_grade}])) OR\n lq.final_grade::text = ANY(ARRAY[${final_grade}]))\nGROUP BY ROLLUP(SUBSTRING(f.module_name, 4, 6))\nORDER BY GROUPING(SUBSTRING(f.module_name, 4, 6)), 1;",
+                    "rawSql": "WITH filtered_module_info AS (\n    SELECT\n        module_name\n    FROM module_info\n    WHERE\n        ('All' = ANY(ARRAY[${bp_material}]) OR\n            (bp_material IS NULL AND 'NULL' = ANY(ARRAY[${bp_material}])) OR\n            bp_material::text = ANY(ARRAY[${bp_material}]))\n        AND\n            ('All' = ANY(ARRAY[${resolution}]) OR\n            (resolution IS NULL AND 'NULL' = ANY(ARRAY[${resolution}])) OR\n            resolution::text = ANY(ARRAY[${resolution}]))\n        AND\n            ('All' = ANY(ARRAY[${roc_version}]) OR\n            (roc_version IS NULL AND 'NULL' = ANY(ARRAY[${roc_version}])) OR\n            roc_version::text = ANY(ARRAY[${roc_version}]))\n        AND\n            ('All' = ANY(ARRAY[${sen_thickness}]) OR\n            (sen_thickness IS NULL AND 'NULL' = ANY(ARRAY[${sen_thickness}])) OR\n            sen_thickness::text = ANY(ARRAY[${sen_thickness}]))\n        AND\n            ('All' = ANY(ARRAY[${geometry}]) OR\n            (geometry IS NULL AND 'NULL' = ANY(ARRAY[${geometry}])) OR\n            geometry::text = ANY(ARRAY[${geometry}]))\n        AND $__timeFilter(assembled)\n        AND assembled IS NOT NULL\n),\nlatest_qc AS (\n    SELECT DISTINCT ON (q.module_name)\n        q.module_name,\n        q.final_grade\n    FROM module_qc_summary q\n    JOIN filtered_module_info f ON q.module_name = f.module_name\n    ORDER BY q.module_name, q.mod_qc_no DESC\n)\nSELECT\n    COALESCE(SUBSTRING(f.module_name, 4, 6), 'All') AS \"Series\",\n    COUNT(*) AS \"Total Assembled\",\n    COUNT(lq.final_grade) AS \"Total Graded\",\n    ${grade_cols:raw},\n    COUNT(CASE WHEN lq.final_grade IS NULL THEN 1 END) AS \"NULL\",\n    COUNT(CASE WHEN lq.final_grade IN ('A', 'B') THEN 1 END) AS \"A+B (Installable)\",\n    CASE WHEN COUNT(lq.final_grade) = 0 THEN '0.0%' ELSE ROUND(COUNT(CASE WHEN lq.final_grade IN ('A', 'B') THEN 1 END) * 100.0 / COUNT(lq.final_grade), 1)::text || '%' END AS \"% Installable (graded)\"\nFROM filtered_module_info f\nLEFT JOIN latest_qc lq ON f.module_name = lq.module_name\nWHERE\n('All' = ANY(ARRAY[${final_grade}]) OR\n (lq.final_grade IS NULL AND 'NULL' = ANY(ARRAY[${final_grade}])) OR\n lq.final_grade::text = ANY(ARRAY[${final_grade}]))\nGROUP BY ROLLUP(SUBSTRING(f.module_name, 4, 6))\nORDER BY GROUPING(SUBSTRING(f.module_name, 4, 6)), 1;",
                     "refId": "A",
                     "sql": {
                         "columns": [

@@ -22,7 +22,7 @@ SECTION_TITLES = {
     "General": "General Info",
     "Components_Inventory": "Components Inventory",
     "MMTS": "MMTS",
-    "Modules_QC_Summary": "Modules QC Summary",
+    "Modules_QC_Summary": "Module QC",
     "Modules_Assembly_and_Inventory": "Modules Assembly and Inventory",
     "Environment_Monitoring": "Environment Monitoring",
 }

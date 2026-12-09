@@ -91,7 +91,7 @@ for config in filelist:
             dashboard_builder.save_dashboard_json(dashboard, dashboard_json, file_name)
             continue
 
-        elif dashboard_title == "Offset Plots":
+        elif dashboard_title == "(Proto)Module Assembly Offsets":
             dashboard_json = offset_plots_builder.generate_dashboard_json()
             # Export the dashboard json to a file
             file_name = config.split(".")[0]
@@ -105,21 +105,21 @@ for config in filelist:
             dashboard_builder.save_dashboard_json(dashboard, dashboard_json, file_name)
             continue
         
-        elif dashboard_title == "Module Assembly (stages table)":
+        elif dashboard_title == "Module Assembly, Testing, & Shipping (table)":
             dashboard_json = module_assembly_builder.generate_dashboard_json()
             # Export the dashboard json to a file
             file_name = config.split(".")[0]
             dashboard_builder.save_dashboard_json(dashboard, dashboard_json, file_name)
             continue
 
-        elif dashboard_title == "XML Upload Status":
+        elif dashboard_title == "XML Upload Status (table)":
             dashboard_json = xml_success_builder.generate_dashboard_json()
             # Export the dashboard json to a file
             file_name = config.split(".")[0]
             dashboard_builder.save_dashboard_json(dashboard, dashboard_json, file_name)
             continue
 
-        elif dashboard_title == "Module Grades":
+        elif dashboard_title == "Module Grades (table)":
             dashboard_json = module_grades_builder.generate_dashboard_json()
             # Export the dashboard json to a file
             file_name = config.split(".")[0]

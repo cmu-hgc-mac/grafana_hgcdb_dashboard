@@ -2,7 +2,7 @@ from tool.helper import *
 class XMLSuccessBuilder:
     def __init__(self, datasource_uid, timezone = 'America/New_York'):
         self.datasource_uid = datasource_uid
-        self.dashboard_uid = create_uid("XML Upload Status")
+        self.dashboard_uid = create_uid("XML Upload Status (table)")
         self.timezone = f"{timezone}"
 
         self.table_sql = f"""
@@ -1202,7 +1202,7 @@ class XMLSuccessBuilder:
         },
         "timepicker": {},
         "timezone": "browser",
-        "title": "XML Upload Status",
+        "title": "XML Upload Status (table)",
         "uid": self.dashboard_uid
         }
 

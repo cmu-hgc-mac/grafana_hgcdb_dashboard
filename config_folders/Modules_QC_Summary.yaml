@@ -102,7 +102,7 @@ dashboards:
           filters: {"module_info": []}
           distinct:
 
-  - title: "Offset Plots"
+  - title: "(Proto)Module Assembly Offsets"
     panels:
         - title: "Components Look-up Form"
           table: "module_info"
@@ -111,16 +111,6 @@ dashboards:
           groupby: []
           filters: {"module_info": []}
           distinct:
-
-  - title: "Module Grades"
-    panels:
-      - title: "Module Grades"
-        table: "module_qc_summary"
-        chart_type: "table"
-        condition:
-        groupby: []
-        filters: {"module_qc_summary": []}
-        distinct:
 
   - title: "Module Inspection Statistics"
     panels:
