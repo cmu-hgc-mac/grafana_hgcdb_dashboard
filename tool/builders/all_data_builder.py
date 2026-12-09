@@ -8,6 +8,14 @@ This file defines the class for building the "SQL Searcher" dashboard in Grafana
       user type any query and view/search/sort the result.
 """
 
+EXAMPLE_COLOR = "#3274D9"   # blue
+CURRENT_COLOR = "#37872D"   # green
+EXAMPLE_QUERIES = [
+    "SELECT * FROM module_info ORDER BY module_no DESC LIMIT 500;",
+    "SELECT * FROM module_iv_test WHERE status_desc ILIKE '%bolt%' ORDER BY mod_ivtest_no DESC LIMIT 500;",
+]
+
+
 class AllDataBuilder:
     def __init__(self, datasource_uid):
         self.datasource_uid = datasource_uid
@@ -55,6 +63,23 @@ class AllDataBuilder:
             "links": [],
             "panels": [
                 {
+                    "id": 2,
+                    "type": "text",
+                    "title": "",
+                    "gridPos": {"h": 5, "w": 24, "x": 0, "y": 0},
+                    "options": {
+                        "mode": "html",
+                        "content": (
+                            '<div style="font-family: monospace; line-height: 1.6;">'
+                            '<div><b>Example queries:</b></div>'
+                            f'<div style="color: {EXAMPLE_COLOR};">{EXAMPLE_QUERIES[0]}</div>'
+                            f'<div style="color: {EXAMPLE_COLOR};">{EXAMPLE_QUERIES[1]}</div>'
+                            f'<div style="color: {CURRENT_COLOR};"><b>Current query:</b> ${{custom_query:html}}</div>'
+                            '</div>'
+                        ),
+                    },
+                },
+                {
                     "datasource": {
                         "type": "grafana-postgresql-datasource",
                         "uid": f"{self.datasource_uid}"
@@ -92,7 +117,7 @@ class AllDataBuilder:
                         "h": 24,
                         "w": 24,
                         "x": 0,
-                        "y": 0
+                        "y": 5
                     },
                     "id": 1,
                     "options": {
