@@ -66,7 +66,7 @@ class AllDataBuilder:
                     "id": 2,
                     "type": "text",
                     "title": "",
-                    "gridPos": {"h": 5, "w": 24, "x": 0, "y": 0},
+                    "gridPos": {"h": 6, "w": 24, "x": 0, "y": 0},
                     "options": {
                         "mode": "html",
                         "content": (
@@ -74,7 +74,8 @@ class AllDataBuilder:
                             '<div><b>Example queries:</b></div>'
                             f'<div style="color: {EXAMPLE_COLOR};">{EXAMPLE_QUERIES[0]}</div>'
                             f'<div style="color: {EXAMPLE_COLOR};">{EXAMPLE_QUERIES[1]}</div>'
-                            f'<div style="color: {CURRENT_COLOR};"><b>Current query:</b> ${{custom_query:html}}</div>'
+                            f'<div style="color: {EXAMPLE_COLOR};"><b>Current query:</b></div>'
+                            f'<div style="color: {CURRENT_COLOR};">${{custom_query:html}}</div>'
                             '</div>'
                         ),
                     },
@@ -117,7 +118,7 @@ class AllDataBuilder:
                         "h": 24,
                         "w": 24,
                         "x": 0,
-                        "y": 5
+                        "y": 6
                     },
                     "id": 1,
                     "options": {
