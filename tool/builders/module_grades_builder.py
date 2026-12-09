@@ -2,7 +2,7 @@ from tool.helper import *
 class ModuleGradesBuilder:
     def __init__(self, datasource_uid, timezone = 'America/New_York'):
         self.datasource_uid = datasource_uid
-        self.dashboard_uid = create_uid("Module Grades (table)")
+        self.dashboard_uid = create_uid("Module Grades post-final-grading (table)")
         self.timezone = f"{timezone}"
         self.bp_material = "{bp_material}"
         self.resolution = "{resolution}"
@@ -570,7 +570,7 @@ ORDER BY module_no DESC, mod_qc_no DESC"""
             },
             "timepicker": {},
             "timezone": "browser",
-            "title": "Module Grades (table)",
+            "title": "Module Grades post-final-grading (table)",
             "uid": self.dashboard_uid
         }
 

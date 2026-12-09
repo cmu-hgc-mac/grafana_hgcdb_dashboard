@@ -45,9 +45,9 @@ dashboards:
         filters: {"module_info": []}
         distinct:
 
-  - title: "Module Grades (table)"
+  - title: "Module Grades post-final-grading (table)"
     panels:
-      - title: "Module Grades (table)"
+      - title: "Module Grades post-final-grading (table)"
         table: "module_qc_summary"
         chart_type: "table"
         condition:

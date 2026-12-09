@@ -119,7 +119,7 @@ for config in filelist:
             dashboard_builder.save_dashboard_json(dashboard, dashboard_json, file_name)
             continue
 
-        elif dashboard_title == "Module Grades (table)":
+        elif dashboard_title == "Module Grades post-final-grading (table)":
             dashboard_json = module_grades_builder.generate_dashboard_json()
             # Export the dashboard json to a file
             file_name = config.split(".")[0]
