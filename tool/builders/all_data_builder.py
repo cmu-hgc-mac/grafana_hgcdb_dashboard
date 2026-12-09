@@ -70,11 +70,11 @@ class AllDataBuilder:
                     "options": {
                         "mode": "html",
                         "content": (
-                            '<div style="font-family: monospace; line-height: 1.6;">'
+                            '<div style="font-family: monospace; font-size: 16px; line-height: 1.6;">'
                             '<div><b>Example queries:</b></div>'
                             f'<div style="color: {EXAMPLE_COLOR};">{EXAMPLE_QUERIES[0]}</div>'
                             f'<div style="color: {EXAMPLE_COLOR};">{EXAMPLE_QUERIES[1]}</div>'
-                            f'<div style="color: {EXAMPLE_COLOR};"><b>Current query:</b></div>'
+                            '<div><b>Current query:</b></div>'
                             f'<div style="color: {CURRENT_COLOR};">${{custom_query:html}}</div>'
                             '</div>'
                         ),
