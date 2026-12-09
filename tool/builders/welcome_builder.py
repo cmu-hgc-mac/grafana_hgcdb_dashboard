@@ -27,6 +27,12 @@ SECTION_TITLES = {
     "Environment_Monitoring": "Environment Monitoring",
 }
 
+# Dashboards listed under a different section than the folder they live in:
+# dashboard title -> config file (section) to list it under.
+SECTION_OVERRIDES = {
+    "Components Look-up Form": "Components_Inventory",
+}
+
 COLUMNS = 3             # sections are laid out in this many columns
 GRID_WIDTH = 24         # Grafana grid width
 HEADER_HEIGHT = 2
@@ -46,19 +52,21 @@ class WelcomeBuilder:
         ordered = [n for n in SECTION_TITLES if n in config_names]
         ordered += [n for n in config_names if n not in SECTION_TITLES]
 
-        sections = []
+        links_by_section = {name: [] for name in ordered}
         for name in ordered:
             with open(os.path.join(CONFIG_FOLDER_PATH, f"{name}.yaml"), mode="r") as file:
                 dashboards = (yaml.safe_load(file) or {}).get("dashboards") or []
 
-            links = [
-                (d["title"], create_uid(d["title"]))
-                for d in dashboards
-                if d.get("title") and d["title"] != WELCOME_TITLE
-            ]
-            if links:
+            for d in dashboards:
+                if d.get("title") and d["title"] != WELCOME_TITLE:
+                    target = SECTION_OVERRIDES.get(d["title"], name)
+                    links_by_section.setdefault(target, []).append((d["title"], create_uid(d["title"])))
+
+        sections = []
+        for name in ordered:
+            if links_by_section[name]:
                 title = SECTION_TITLES.get(name, name.replace("_", " "))
-                sections.append((title, links))
+                sections.append((title, links_by_section[name]))
         return sections
 
     def generate_dashboard_json(self) -> dict:

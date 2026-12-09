@@ -135,13 +135,3 @@ dashboards:
         filters: {"hexaboard": ["roc_version", "resolution", "geometry", "obsolete"], "hxb_pedestal_test": ["status_desc"], "module_info": []}
         contains_inputs: {"hexaboard": ["hxb_name"]}
         distinct: ["hexaboard", "hxb_pedestal_test", "module_info"]
-
-  - title: "Components Look-up Form"
-    panels:
-      - title: "Components Look-up Form"
-        table: "module_info"
-        chart_type: "table"
-        condition:
-        groupby: []
-        filters: {"module_info": []}
-        distinct:
