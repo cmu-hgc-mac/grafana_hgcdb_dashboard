@@ -239,6 +239,23 @@ try:
 
     print("\n >>>> Dashboards uploaded!\n")
 
+    # Remove dashboards that were renamed or removed. An old dashboard is only deleted
+    # once its replacement exists in Grafana (replacement None = dashboard was removed).
+    RETIRED_DASHBOARDS = {
+        "all-data": "sql-searcher",
+        "general-info": "module-assembly-trends",
+        "module-assembly": create_uid("Module Assembly, Testing, & Shipping (table)"),
+        "module-grades": create_uid("Module Grades post-final-grading (table)"),
+        "xml-upload-status": "xml-upload-status-table",
+        "module-info": "to-do-lists",
+        "offset-plots": create_uid("(Proto)Module Assembly Offsets"),
+        "module-inspect": None,
+        "proto-inspect": None,
+    }
+    for old_uid, new_uid in RETIRED_DASHBOARDS.items():
+        if client.dashboard_exists(old_uid) and (new_uid is None or client.dashboard_exists(new_uid)):
+            client.delete_dashboard(old_uid)
+
     # Open the Welcome page by default when going to Grafana
     client.set_home_dashboard(create_uid("Welcome"))
 
