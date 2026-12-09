@@ -33,6 +33,9 @@ SECTION_OVERRIDES = {
     "Components Look-up Form": "Components_Inventory",
 }
 
+# Module Assembly Trends panels that are not shown on the Welcome page
+EXCLUDED_PANELS = ["Count for bad cells"]
+
 COLUMNS = 3             # sections are laid out in this many columns
 GRID_WIDTH = 24         # Grafana grid width
 HEADER_HEIGHT = 2
@@ -104,7 +107,18 @@ class WelcomeBuilder:
         # all its panels (shifted down) and all its dashboard variables (hidden ones stay hidden).
         general = GeneralInfoBuilder(self.datasource_uid, self.timezone).generate_dashboard_json()
         base_y = HEADER_HEIGHT + ((len(sections) + COLUMNS - 1) // COLUMNS) * height
+        # also skip the empty spacer panel sitting directly above an excluded panel
+        excluded_tops = [p["gridPos"]["y"] for p in general["panels"] if p.get("title") in EXCLUDED_PANELS]
         for general_panel in general["panels"]:
+            is_spacer = (
+                general_panel["type"] == "text"
+                and not general_panel.get("title")
+                and not general_panel["options"].get("content")
+            )
+            if general_panel.get("title") in EXCLUDED_PANELS or (
+                is_spacer and general_panel["gridPos"]["y"] + general_panel["gridPos"]["h"] in excluded_tops
+            ):
+                continue
             panel = copy.deepcopy(general_panel)
             panel["id"] = len(panels) + 1
             panel["gridPos"] = {**panel["gridPos"], "y": panel["gridPos"]["y"] + base_y}
