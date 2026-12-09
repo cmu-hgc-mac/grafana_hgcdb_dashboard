@@ -251,6 +251,11 @@ try:
         "offset-plots": create_uid("(Proto)Module Assembly Offsets"),
         "module-inspect": None,
         "proto-inspect": None,
+        # intermediate names from earlier renames
+        "module-assembly-stages-table": create_uid("Module Assembly, Testing, & Shipping (table)"),
+        "module-grades-table": create_uid("Module Grades post-final-grading (table)"),
+        "module-inspection-statistics": None,
+        "protomodule-inspection-statistics": None,
     }
     for old_uid, new_uid in RETIRED_DASHBOARDS.items():
         if client.dashboard_exists(old_uid) and (new_uid is None or client.dashboard_exists(new_uid)):
