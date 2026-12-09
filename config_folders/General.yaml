@@ -2,6 +2,9 @@ datasource_variable: DS_POSTGRES
 
 dashboards:
 
+  - title: "Welcome"
+    panels: []
+
   - title: "General Info"
     panels:
       - title: "General Info"

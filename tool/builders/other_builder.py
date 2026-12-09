@@ -13,6 +13,7 @@ from tool.builders.xml_success_builder import XMLSuccessBuilder
 from tool.builders.module_grades_builder import ModuleGradesBuilder
 from tool.builders.all_data_builder import AllDataBuilder
 from tool.builders.mmts_iv_grades_builder import MMTSIVGradesBuilder
+from tool.builders.welcome_builder import WelcomeBuilder
 
 __all__ = [
     "FilterBuilder",
@@ -27,4 +28,5 @@ __all__ = [
     "ModuleGradesBuilder",
     "AllDataBuilder",
     "MMTSIVGradesBuilder",
+    "WelcomeBuilder",
 ]

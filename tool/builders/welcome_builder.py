@@ -1,0 +1,110 @@
+import os
+
+import yaml
+
+from tool.helper import *
+
+"""
+This file defines the class for building the "Welcome" dashboard in Grafana.
+    - A landing page that links to every dashboard, grouped by Grafana folder.
+    - The links are read from `config_folders/*.yaml`, so a new dashboard added
+      to a config file shows up here after the next run, with no change needed here.
+"""
+
+WELCOME_TITLE = "Welcome"
+
+# config file (folder) -> section title, in the order the sections are shown.
+# `General.yaml` dashboards are not inside a Grafana folder (they sit at the root).
+# Config files not listed here are appended at the end, using their file name.
+SECTION_TITLES = {
+    "General": "General Pages (not in a folder)",
+    "Components_Inventory": "Components Inventory",
+    "MMTS": "MMTS",
+    "Modules_QC_Summary": "Modules QC Summary",
+    "Modules_Assembly_and_Inventory": "Modules Assembly and Inventory",
+    "Environment_Monitoring": "Environment Monitoring",
+}
+
+COLUMNS = 3             # sections are laid out in this many columns
+GRID_WIDTH = 24         # Grafana grid width
+HEADER_HEIGHT = 4
+
+
+class WelcomeBuilder:
+    def __init__(self, datasource_uid=None):
+        self.datasource_uid = datasource_uid
+        self.dashboard_uid = create_uid(WELCOME_TITLE)
+
+    def get_sections(self) -> list:
+        """Return [(section_title, [(dashboard_title, dashboard_uid), ...]), ...]."""
+        config_names = sorted(
+            os.path.splitext(f)[0] for f in os.listdir(CONFIG_FOLDER_PATH) if f.endswith(".yaml")
+        )
+        ordered = [n for n in SECTION_TITLES if n in config_names]
+        ordered += [n for n in config_names if n not in SECTION_TITLES]
+
+        sections = []
+        for name in ordered:
+            with open(os.path.join(CONFIG_FOLDER_PATH, f"{name}.yaml"), mode="r") as file:
+                dashboards = (yaml.safe_load(file) or {}).get("dashboards") or []
+
+            links = [
+                (d["title"], create_uid(d["title"]))
+                for d in dashboards
+                if d.get("title") and d["title"] != WELCOME_TITLE
+            ]
+            if links:
+                title = SECTION_TITLES.get(name, name.replace("_", " "))
+                sections.append((title, links))
+        return sections
+
+    def generate_dashboard_json(self) -> dict:
+        panels = [
+            {
+                "type": "text",
+                "title": "",
+                "gridPos": {"h": HEADER_HEIGHT, "w": GRID_WIDTH, "x": 0, "y": 0},
+                "options": {
+                    "mode": "markdown",
+                    "content": "# Welcome to the HGCDB Dashboards\n\nPick a dashboard below.",
+                },
+            }
+        ]
+
+        # Place each section in the currently shortest column.
+        col_width = GRID_WIDTH // COLUMNS
+        col_y = [HEADER_HEIGHT] * COLUMNS
+        for panel_id, (title, links) in enumerate(self.get_sections(), start=2):
+            col = col_y.index(min(col_y))
+            height = len(links) + 3
+            content = "\n".join(f"- [{t}](/d/{uid})" for t, uid in links)
+            panels.append({
+                "id": panel_id,
+                "type": "text",
+                "title": title,
+                "gridPos": {"h": height, "w": col_width, "x": col * col_width, "y": col_y[col]},
+                "options": {"mode": "markdown", "content": content},
+            })
+            col_y[col] += height
+
+        panels[0]["id"] = 1
+
+        return {
+            "annotations": {"list": []},
+            "editable": True,
+            "fiscalYearStartMonth": 0,
+            "graphTooltip": 0,
+            "id": None,
+            "links": [],
+            "panels": panels,
+            "refresh": "",
+            "schemaVersion": 39,
+            "tags": [],
+            "templating": {"list": []},
+            "time": {"from": "now-6h", "to": "now"},
+            "timepicker": {"hidden": True},
+            "timezone": "browser",
+            "title": WELCOME_TITLE,
+            "uid": self.dashboard_uid,
+            "version": 1,
+        }

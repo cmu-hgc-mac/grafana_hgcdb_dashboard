@@ -70,6 +70,23 @@ class DashboardBuilder:
     def save_dashboard_json(self, dashboard: dict, dashboard_json: dict, folder: str):
         """Save a dashboard JSON into Dashboards/<folder>/<dashboard_title>.json.
         """
+        # Add a link back to the Welcome page at the top of every dashboard
+        if dashboard["title"] != "Welcome":
+            welcome_link = {
+                "title": "Welcome",
+                "type": "link",
+                "icon": "dashboard",
+                "url": f"/d/{create_uid('Welcome')}",
+                "tooltip": "Back to the Welcome page",
+                "asDropdown": False,
+                "includeVars": False,
+                "keepTime": False,
+                "targetBlank": False,
+            }
+            links = dashboard_json.setdefault("links", [])
+            if not any(l.get("url") == welcome_link["url"] for l in links):
+                links.insert(0, welcome_link)
+
         # Get the safe title for the filename
         safe_title = dashboard["title"].replace(" ", "_")
         filename = safe_title + ".json"

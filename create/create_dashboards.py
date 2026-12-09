@@ -6,7 +6,7 @@ import yaml
 
 from tool.helper import *
 from tool import DashboardValidator
-from tool import PanelBuilder, FilterBuilder, InputBuilder, DashboardBuilder, ComponentsLookUpFormBuilder, HexmapPlotsBuilder, OffsetPlotsBuilder, GeneralInfoBuilder, ModuleAssemblyBuilder, XMLSuccessBuilder, ModuleGradesBuilder, MMTSLoggingBuilder, MMTSBatchLoggingBuilder, AllDataBuilder, MMTSIVGradesBuilder
+from tool import PanelBuilder, FilterBuilder, InputBuilder, DashboardBuilder, ComponentsLookUpFormBuilder, HexmapPlotsBuilder, OffsetPlotsBuilder, GeneralInfoBuilder, ModuleAssemblyBuilder, XMLSuccessBuilder, ModuleGradesBuilder, MMTSLoggingBuilder, MMTSBatchLoggingBuilder, AllDataBuilder, MMTSIVGradesBuilder, WelcomeBuilder
 
 """
 This script generates all the dashboards json_file, saves them to a folder under `grafana_hgcdb_dashboard`, and uploads them to grafana.
@@ -31,6 +31,7 @@ mmts_logging_builder = MMTSLoggingBuilder(GF_DS_UID, TIME_ZONE)
 mmts_batch_logging_builder = MMTSBatchLoggingBuilder(GF_DS_UID, TIME_ZONE)
 all_data_builder = AllDataBuilder(GF_DS_UID)
 mmts_iv_grades_builder = MMTSIVGradesBuilder(GF_DS_UID, TIME_ZONE)
+welcome_builder = WelcomeBuilder(GF_DS_UID)
 
 # Check if succeed:
 succeed = True      # assert every file generated successfully
@@ -141,6 +142,13 @@ for config in filelist:
 
         elif dashboard_title == "All Data":
             dashboard_json = all_data_builder.generate_dashboard_json()
+            # Export the dashboard json to a file
+            file_name = config.split(".")[0]
+            dashboard_builder.save_dashboard_json(dashboard, dashboard_json, file_name)
+            continue
+
+        elif dashboard_title == "Welcome":
+            dashboard_json = welcome_builder.generate_dashboard_json()
             # Export the dashboard json to a file
             file_name = config.split(".")[0]
             dashboard_builder.save_dashboard_json(dashboard, dashboard_json, file_name)
