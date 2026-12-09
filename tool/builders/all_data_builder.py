@@ -3,7 +3,7 @@ import os
 from tool.helper import *
 
 """
-This file defines the class for building the "All Data" dashboard in Grafana.
+This file defines the class for building the "SQL Searcher" dashboard in Grafana.
     - A single table panel driven by a custom SQL query textbox, letting the
       user type any query and view/search/sort the result.
 """
@@ -11,7 +11,7 @@ This file defines the class for building the "All Data" dashboard in Grafana.
 class AllDataBuilder:
     def __init__(self, datasource_uid):
         self.datasource_uid = datasource_uid
-        self.dashboard_uid = create_uid("All Data")
+        self.dashboard_uid = create_uid("SQL Searcher")
 
     def get_table_names(self) -> list:
         """List all available table names from the postgres_tables schema folder.
@@ -24,7 +24,7 @@ class AllDataBuilder:
         return table_names
 
     def generate_dashboard_json(self) -> dict:
-        """Generate the dashboard JSON for the "All Data" table viewer.
+        """Generate the dashboard JSON for the "SQL Searcher" table viewer.
         """
         table_names = self.get_table_names()
         default_table = "module_info" if "module_info" in table_names else (table_names[0] if table_names else "")
@@ -175,7 +175,7 @@ class AllDataBuilder:
             },
             "timepicker": {},
             "timezone": "browser",
-            "title": "All Data",
+            "title": "SQL Searcher",
             "uid": f"{self.dashboard_uid}",
             "version": 1
         }

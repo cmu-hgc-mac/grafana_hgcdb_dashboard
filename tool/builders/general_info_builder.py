@@ -2,7 +2,7 @@ from tool.helper import *
 class GeneralInfoBuilder:
     def __init__(self, datasource_uid, timezone = 'America/New_York'):
         self.datasource_uid = datasource_uid
-        self.dashboard_uid = create_uid("General Info")
+        self.dashboard_uid = create_uid("Module Assembly Trends")
         self.timezone = f"{timezone}"
         self.bp_material = "{bp_material}"
         self.resolution = "{resolution}"
@@ -1267,8 +1267,8 @@ class GeneralInfoBuilder:
             },
             "timepicker": {},
             "timezone": "browser",
-            "title": "General Info",
-            "uid": "general-info",
+            "title": "Module Assembly Trends",
+            "uid": "module-assembly-trends",
             "version": 16
             }
 

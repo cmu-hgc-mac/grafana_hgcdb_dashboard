@@ -38,7 +38,7 @@ class PanelBuilder:
         # set up the max number of panels per line:
         if dashboard_title.startswith("Free") or "Module Assembly" in dashboard_title or 'IV_Curve Plot' in dashboard_title:
             max_num = 1
-        elif dashboard_title == "Module Info" or "Environment Monitoring" in dashboard_title:
+        elif dashboard_title == "To Do Lists" or "Environment Monitoring" in dashboard_title:
             max_num = 2
         else: 
             max_num = 3

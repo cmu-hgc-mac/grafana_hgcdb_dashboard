@@ -27,7 +27,7 @@ SECTION_TITLES = {
 
 COLUMNS = 3             # sections are laid out in this many columns
 GRID_WIDTH = 24         # Grafana grid width
-HEADER_HEIGHT = 4
+HEADER_HEIGHT = 3
 
 
 class WelcomeBuilder:
@@ -66,7 +66,7 @@ class WelcomeBuilder:
                 "gridPos": {"h": HEADER_HEIGHT, "w": GRID_WIDTH, "x": 0, "y": 0},
                 "options": {
                     "mode": "markdown",
-                    "content": "# Welcome to the HGCDB Dashboards\n\nPick a dashboard below.",
+                    "content": "<h1 style=\"text-align: center;\">Welcome to the HGCDB MAC Dashboards</h1>",
                 },
             }
         ]

@@ -98,7 +98,7 @@ for config in filelist:
             dashboard_builder.save_dashboard_json(dashboard, dashboard_json, file_name)
             continue
 
-        elif dashboard_title == "General Info":
+        elif dashboard_title == "Module Assembly Trends":
             dashboard_json = general_info_builder.generate_dashboard_json()
             # Export the dashboard json to a file
             file_name = config.split(".")[0]
@@ -140,7 +140,7 @@ for config in filelist:
             dashboard_builder.save_dashboard_json(dashboard, dashboard_json, file_name)
             continue
 
-        elif dashboard_title == "All Data":
+        elif dashboard_title == "SQL Searcher":
             dashboard_json = all_data_builder.generate_dashboard_json()
             # Export the dashboard json to a file
             file_name = config.split(".")[0]

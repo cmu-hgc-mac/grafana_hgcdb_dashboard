@@ -5,15 +5,15 @@ dashboards:
   - title: "Welcome"
     panels: []
 
-  - title: "General Info"
+  - title: "Module Assembly Trends"
     panels:
-      - title: "General Info"
+      - title: "Module Assembly Trends"
         table: "module_info"
         chart_type: "table"
         condition:
         groupby: []
         filters: {"module_info": []}
-        distinct: 
+        distinct:
 
   - title: "Module Assembly"
     panels:
@@ -23,19 +23,8 @@ dashboards:
         condition: 
         groupby: []
         filters: {"module_info": []}
-        distinct: 
-
-  
-  - title: "Components Look-up Form"
-    panels:
-      - title: "Components Look-up Form"
-        table: "module_info"
-        chart_type: "table"
-        condition:
-        groupby: []
-        filters: {"module_info": []}
         distinct:
-  
+
   - title: "XML Upload Status"
     panels:
       - title: "XML Upload Status"
@@ -46,19 +35,9 @@ dashboards:
         filters: {"xml_upload_status": []}
         distinct:
 
-  - title: "Module Grades"
+  - title: "SQL Searcher"
     panels:
-      - title: "Module Grades"
-        table: "module_qc_summary"
-        chart_type: "table"
-        condition:
-        groupby: []
-        filters: {"module_qc_summary": []}
-        distinct:
-
-  - title: "All Data"
-    panels:
-      - title: "All Data"
+      - title: "SQL Searcher"
         table: "module_info"
         chart_type: "table"
         condition:
