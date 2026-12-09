@@ -15,7 +15,7 @@ dashboards:
         filters: {"module_info": []}
         distinct:
 
-  - title: "Module Assembly"
+  - title: "Module Assembly (stages table)"
     panels:
       - title: "Module Assmebly"
         table: "module_info"

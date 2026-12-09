@@ -1,8 +1,10 @@
+import copy
 import os
 
 import yaml
 
 from tool.helper import *
+from tool.builders.general_info_builder import GeneralInfoBuilder
 
 """
 This file defines the class for building the "Welcome" dashboard in Grafana.
@@ -17,7 +19,7 @@ WELCOME_TITLE = "Welcome"
 # `General.yaml` dashboards are not inside a Grafana folder (they sit at the root).
 # Config files not listed here are appended at the end, using their file name.
 SECTION_TITLES = {
-    "General": "General Pages (not in a folder)",
+    "General": "General Info",
     "Components_Inventory": "Components Inventory",
     "MMTS": "MMTS",
     "Modules_QC_Summary": "Modules QC Summary",
@@ -31,8 +33,9 @@ HEADER_HEIGHT = 3
 
 
 class WelcomeBuilder:
-    def __init__(self, datasource_uid=None):
+    def __init__(self, datasource_uid=None, timezone=None):
         self.datasource_uid = datasource_uid
+        self.timezone = timezone or TIME_ZONE
         self.dashboard_uid = create_uid(WELCOME_TITLE)
 
     def get_sections(self) -> list:
@@ -71,23 +74,35 @@ class WelcomeBuilder:
             }
         ]
 
-        # Place each section in the currently shortest column.
+        # Every section panel gets the same size (tall enough for the longest list),
+        # laid out left to right, COLUMNS per row.
+        sections = self.get_sections()
         col_width = GRID_WIDTH // COLUMNS
-        col_y = [HEADER_HEIGHT] * COLUMNS
-        for panel_id, (title, links) in enumerate(self.get_sections(), start=2):
-            col = col_y.index(min(col_y))
-            height = len(links) + 3
+        height = max((len(links) for _, links in sections), default=1) + 3
+        for i, (title, links) in enumerate(sections):
+            row, col = divmod(i, COLUMNS)
             content = "\n".join(f"- [{t}](/d/{uid})" for t, uid in links)
             panels.append({
-                "id": panel_id,
+                "id": i + 2,
                 "type": "text",
                 "title": title,
-                "gridPos": {"h": height, "w": col_width, "x": col * col_width, "y": col_y[col]},
+                "gridPos": {"h": height, "w": col_width, "x": col * col_width, "y": HEADER_HEIGHT + row * height},
                 "options": {"mode": "markdown", "content": content},
             })
-            col_y[col] += height
 
         panels[0]["id"] = 1
+
+        # Show everything from the Module Assembly Trends dashboard below the sections:
+        # all its panels (shifted down) and all its dashboard variables (hidden ones stay hidden).
+        general = GeneralInfoBuilder(self.datasource_uid, self.timezone).generate_dashboard_json()
+        base_y = HEADER_HEIGHT + ((len(sections) + COLUMNS - 1) // COLUMNS) * height
+        for general_panel in general["panels"]:
+            panel = copy.deepcopy(general_panel)
+            panel["id"] = len(panels) + 1
+            panel["gridPos"] = {**panel["gridPos"], "y": panel["gridPos"]["y"] + base_y}
+            panels.append(panel)
+
+        variables = general["templating"]["list"]
 
         return {
             "annotations": {"list": []},
@@ -100,9 +115,9 @@ class WelcomeBuilder:
             "refresh": "",
             "schemaVersion": 39,
             "tags": [],
-            "templating": {"list": []},
-            "time": {"from": "now-6h", "to": "now"},
-            "timepicker": {"hidden": True},
+            "templating": {"list": variables},
+            "time": general["time"],
+            "timepicker": {},
             "timezone": "browser",
             "title": WELCOME_TITLE,
             "uid": self.dashboard_uid,

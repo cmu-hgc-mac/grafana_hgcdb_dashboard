@@ -31,7 +31,7 @@ mmts_logging_builder = MMTSLoggingBuilder(GF_DS_UID, TIME_ZONE)
 mmts_batch_logging_builder = MMTSBatchLoggingBuilder(GF_DS_UID, TIME_ZONE)
 all_data_builder = AllDataBuilder(GF_DS_UID)
 mmts_iv_grades_builder = MMTSIVGradesBuilder(GF_DS_UID, TIME_ZONE)
-welcome_builder = WelcomeBuilder(GF_DS_UID)
+welcome_builder = WelcomeBuilder(GF_DS_UID, TIME_ZONE)
 
 # Check if succeed:
 succeed = True      # assert every file generated successfully
@@ -105,7 +105,7 @@ for config in filelist:
             dashboard_builder.save_dashboard_json(dashboard, dashboard_json, file_name)
             continue
         
-        elif dashboard_title == "Module Assembly":
+        elif dashboard_title == "Module Assembly (stages table)":
             dashboard_json = module_assembly_builder.generate_dashboard_json()
             # Export the dashboard json to a file
             file_name = config.split(".")[0]
