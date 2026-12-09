@@ -2188,20 +2188,25 @@ class OffsetPlotsBuilder:
             "version": 1
         }
 
-        # Flatness histograms: copies of the average thickness ones, one row below the angular offsets
+        # Flatness histograms: copies of the average thickness ones, placed right below them;
+        # everything that was at or below that row moves down to make room.
         next_id = max(p.get("id", 0) for p in dashboard_json["panels"]) + 1
         flatness_panels = [
-            ("Module Average Thickness (mm)", "Module Flatness (mm)", self.module_flatness_sql, 0),
-            ("Proto Average Thickness (mm)", "Proto Flatness (mm)", self.proto_flatness_sql, 12),
+            ("Module Average Thickness (mm)", "Module Flatness (mm)", self.module_flatness_sql),
+            ("Proto Average Thickness (mm)", "Proto Flatness (mm)", self.proto_flatness_sql),
         ]
-        bottom = max(p["gridPos"]["y"] + p["gridPos"]["h"] for p in dashboard_json["panels"])
-        for source_title, title, sql, x in flatness_panels:
-            source = next(p for p in dashboard_json["panels"] if p.get("title") == source_title)
-            panel = copy.deepcopy(source)
+        sources = {t: next(p for p in dashboard_json["panels"] if p.get("title") == t) for t, _, _ in flatness_panels}
+        flatness_y = max(p["gridPos"]["y"] + p["gridPos"]["h"] for p in sources.values())
+        flatness_h = max(p["gridPos"]["h"] for p in sources.values())
+        for panel in dashboard_json["panels"]:
+            if panel["gridPos"]["y"] >= flatness_y:
+                panel["gridPos"]["y"] += flatness_h
+        for source_title, title, sql in flatness_panels:
+            panel = copy.deepcopy(sources[source_title])
             panel["id"] = next_id
             next_id += 1
             panel["title"] = title
-            panel["gridPos"] = {**panel["gridPos"], "x": x, "y": bottom}
+            panel["gridPos"] = {**panel["gridPos"], "y": flatness_y}
             panel["targets"][0]["rawSql"] = sql
             dashboard_json["panels"].append(panel)
 
