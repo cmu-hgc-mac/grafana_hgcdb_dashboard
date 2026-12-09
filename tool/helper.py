@@ -262,6 +262,17 @@ class GrafanaClient:
         if response.status_code != 200:
             print(f"[Upload] Dashboard: {dashboard_json['title']} | Error: {response.text}")
     
+    def set_home_dashboard(self, dashboard_uid: str):
+        """Make a dashboard the home dashboard for the whole organization.
+           - Only the home dashboard preference is changed (PATCH), other preferences are kept.
+        """
+        url = f"{self.base_url}/api/org/preferences"
+        response = requests.patch(url, headers=self.headers, json={"homeDashboardUID": dashboard_uid})
+        print(f"[Home] Home dashboard: {dashboard_uid} | Status: {response.status_code}")
+
+        if response.status_code != 200:
+            print(f"[Home] Home dashboard: {dashboard_uid} | Error: {response.text}")
+
     def upload_alert_json(self, alert_json: dict, alert_uid: str):
         """Upload an alert-rule to a folder. 
            - Update if the alert rule uid exist.

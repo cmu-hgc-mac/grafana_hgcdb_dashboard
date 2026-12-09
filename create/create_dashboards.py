@@ -239,6 +239,9 @@ try:
 
     print("\n >>>> Dashboards uploaded!\n")
 
+    # Open the Welcome page by default when going to Grafana
+    client.set_home_dashboard(create_uid("Welcome"))
+
 except:
     print("\n >>>> Dashboards upload failed. \n")
     raise 
