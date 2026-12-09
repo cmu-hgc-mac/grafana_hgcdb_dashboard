@@ -29,7 +29,7 @@ SECTION_TITLES = {
 
 COLUMNS = 3             # sections are laid out in this many columns
 GRID_WIDTH = 24         # Grafana grid width
-HEADER_HEIGHT = 3
+HEADER_HEIGHT = 2
 
 
 class WelcomeBuilder:
@@ -78,7 +78,7 @@ class WelcomeBuilder:
         # laid out left to right, COLUMNS per row.
         sections = self.get_sections()
         col_width = GRID_WIDTH // COLUMNS
-        height = max((len(links) for _, links in sections), default=1) + 2
+        height = max((len(links) for _, links in sections), default=1)
         for i, (title, links) in enumerate(sections):
             row, col = divmod(i, COLUMNS)
             content = "\n".join(f"- [{t}](/d/{uid})" for t, uid in links)

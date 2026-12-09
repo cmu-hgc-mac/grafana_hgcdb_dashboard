@@ -82,7 +82,7 @@ class GeneralInfoBuilder:
                     "h": 8,
                     "w": 12,
                     "x": 0,
-                    "y": 0
+                    "y": 8
                 },
                 "id": 1,
                 "options": {
@@ -167,7 +167,7 @@ class GeneralInfoBuilder:
                     "h": 8,
                     "w": 6,
                     "x": 12,
-                    "y": 0
+                    "y": 8
                 },
                 "id": 2,
                 "options": {
@@ -250,7 +250,7 @@ class GeneralInfoBuilder:
                     "h": 8,
                     "w": 6,
                     "x": 18,
-                    "y": 0
+                    "y": 8
                 },
                 "id": 5,
                 "options": {
@@ -370,7 +370,7 @@ class GeneralInfoBuilder:
                     "h": 8,
                     "w": 12,
                     "x": 0,
-                    "y": 8
+                    "y": 16
                 },
                 "id": 3,
                 "options": {
@@ -479,7 +479,7 @@ class GeneralInfoBuilder:
                     "h": 8,
                     "w": 12,
                     "x": 12,
-                    "y": 8
+                    "y": 16
                 },
                 "id": 4,
                 "options": {
@@ -1066,7 +1066,7 @@ class GeneralInfoBuilder:
                     "h": 8,
                     "w": 24,
                     "x": 0,
-                    "y": 16
+                    "y": 0
                 },
                 "options": {
                     "cellHeight": "sm",
