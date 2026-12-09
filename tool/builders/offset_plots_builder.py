@@ -2248,7 +2248,7 @@ class OffsetPlotsBuilder:
                     "overrides": []
                 },
                 "options": {
-                    "orientation": "auto",
+                    "orientation": "horizontal",
                     "showValue": "auto",
                     "stacking": "none",
                     "xTickLabelRotation": 0,
