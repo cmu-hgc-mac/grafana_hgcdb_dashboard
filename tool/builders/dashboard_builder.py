@@ -1,3 +1,4 @@
+import html
 import os
 
 import json
@@ -70,22 +71,43 @@ class DashboardBuilder:
     def save_dashboard_json(self, dashboard: dict, dashboard_json: dict, folder: str):
         """Save a dashboard JSON into Dashboards/<folder>/<dashboard_title>.json.
         """
-        # Add a link back to the Welcome page at the top of every dashboard
+        # Add a link to the Welcome page at the top of every dashboard (including Welcome itself)
+        welcome_link = {
+            "title": "Welcome",
+            "type": "link",
+            "icon": "dashboard",
+            "url": f"/d/{create_uid('Welcome')}",
+            "tooltip": "Back to the Welcome page",
+            "asDropdown": False,
+            "includeVars": False,
+            "keepTime": False,
+            "targetBlank": False,
+        }
+        links = dashboard_json.setdefault("links", [])
+        if not any(l.get("url") == welcome_link["url"] for l in links):
+            links.insert(0, welcome_link)
+
+        # Page title box at the top of every dashboard except Welcome (which has its own header).
+        # It is smaller than the Welcome header, and has a way back to Welcome since kiosk mode hides the menus.
         if dashboard["title"] != "Welcome":
-            welcome_link = {
-                "title": "Welcome",
-                "type": "link",
-                "icon": "dashboard",
-                "url": f"/d/{create_uid('Welcome')}",
-                "tooltip": "Back to the Welcome page",
-                "asDropdown": False,
-                "includeVars": False,
-                "keepTime": False,
-                "targetBlank": False,
-            }
-            links = dashboard_json.setdefault("links", [])
-            if not any(l.get("url") == welcome_link["url"] for l in links):
-                links.insert(0, welcome_link)
+            title_height = 2
+            panels = dashboard_json.setdefault("panels", [])
+            for panel in panels:
+                panel["gridPos"]["y"] += title_height
+            used_ids = [p["id"] for p in panels if isinstance(p.get("id"), int)]
+            panels.insert(0, {
+                "id": max(used_ids, default=0) + 1,
+                "type": "text",
+                "title": "",
+                "gridPos": {"h": title_height, "w": 24, "x": 0, "y": 0},
+                "options": {
+                    "mode": "html",
+                    "content": (
+                        f'<a href="/d/{create_uid("Welcome")}" style="float: left; font-size: 14px;">&larr; Welcome</a>'
+                        f'<div style="text-align: center; font-size: 20px; font-weight: 600;">{html.escape(dashboard["title"])}</div>'
+                    ),
+                },
+            })
 
         # Get the safe title for the filename
         safe_title = dashboard["title"].replace(" ", "_")

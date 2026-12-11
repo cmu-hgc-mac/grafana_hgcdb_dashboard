@@ -36,6 +36,9 @@ SECTION_OVERRIDES = {
 # Module Assembly Trends panels that are not shown on the Welcome page
 EXCLUDED_PANELS = ["Count for bad cells"]
 
+# Links from the Welcome page open in kiosk mode, keeping the filters, time picker and links visible
+KIOSK_QUERY = "kiosk&_dash.hideVariables=false&_dash.hideTimePicker=false&_dash.hideLinks=false"
+
 COLUMNS = 3             # sections are laid out in this many columns
 GRID_WIDTH = 24         # Grafana grid width
 HEADER_HEIGHT = 2
@@ -92,7 +95,7 @@ class WelcomeBuilder:
         height = max((len(links) for _, links in sections), default=1)
         for i, (title, links) in enumerate(sections):
             row, col = divmod(i, COLUMNS)
-            content = "\n".join(f"- [{t}](/d/{uid})" for t, uid in links)
+            content = "\n".join(f"- [{t}](/d/{uid}?{KIOSK_QUERY})" for t, uid in links)
             panels.append({
                 "id": i + 2,
                 "type": "text",
