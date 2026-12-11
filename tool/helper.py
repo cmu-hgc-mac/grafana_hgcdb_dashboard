@@ -601,6 +601,9 @@ QC_COLUMNS = [
     "i_ratio_ref_b_over_a", "ref_volt_a", "ref_volt_b", "i_at_ref_a", "iv_grade"
 ]
 
+# Dashboards open in kiosk mode (no side menu / top bar) but keep filters, time picker and dashboard links
+KIOSK_QUERY = "kiosk&_dash.hideVariables=false&_dash.hideTimePicker=false&_dash.hideLinks=false"
+
 QC_GRADE = [
     "final_grade", "proto_grade", "module_grade", "iv_grade"
 ]

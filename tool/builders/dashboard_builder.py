@@ -76,7 +76,7 @@ class DashboardBuilder:
             "title": "Welcome",
             "type": "link",
             "icon": "dashboard",
-            "url": f"/d/{create_uid('Welcome')}",
+            "url": f"/d/{create_uid('Welcome')}?{KIOSK_QUERY}",
             "tooltip": "Back to the Welcome page",
             "asDropdown": False,
             "includeVars": False,
@@ -103,7 +103,7 @@ class DashboardBuilder:
                 "options": {
                     "mode": "html",
                     "content": (
-                        f'<a href="/d/{create_uid("Welcome")}" style="float: left; font-size: 14px;">&larr; Welcome</a>'
+                        f'<a href="/d/{create_uid("Welcome")}?{KIOSK_QUERY}" style="float: left; font-size: 14px;">&larr; Welcome</a>'
                         f'<div style="text-align: center; font-size: 20px; font-weight: 600;">{html.escape(dashboard["title"])}</div>'
                     ),
                 },
