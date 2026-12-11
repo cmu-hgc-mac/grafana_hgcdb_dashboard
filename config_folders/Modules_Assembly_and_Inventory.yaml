@@ -4,7 +4,7 @@ dashboards:
 
   - title: "To Do Lists"
     panels:
-      - title: "To Do Lists"
+      - title: "Modules Assembled"
         table: "module_info"
         chart_type: "barchart"
         condition: "bp_material IS NOT NULL AND resolution IS NOT NULL AND roc_version IS NOT NULL AND geometry IS NOT NULL AND final_grade != 'F'"
