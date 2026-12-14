@@ -205,11 +205,13 @@ for config in filelist:
             
         panels_array = panel_builder.generate_panels_json(dashboard_title, config_panels)
         if dashboard_title == "MMTS IV_Curve Plot":
+            grade_h = 10
             # shift the IV curve panels down to make room for temperature and dewpoint panels
             for panel in panels_array:
-                panel["gridPos"]["y"] += 12
+                panel["gridPos"]["y"] += 12 + grade_h
             
             panels_array.insert(0, mmts_logging_builder.temperature_dewpoint_panel({"h": 12, "w": 24, "x": 0, "y": 0}, batch_only=True))
+            panels_array.insert(1, mmts_logging_builder.iv_grade_matrix_panel({"h": grade_h, "w": 24, "x": 0, "y": 12}, batch_only=True))
             
         # Generate the dashboard json
         dashboard_json = dashboard_builder.build_dashboard(dashboard_title, panels_array, template_list)
