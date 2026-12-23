@@ -539,8 +539,9 @@ INSTITUTION     = db_conn.get("institution_abbr").upper()
 GF_HOST         = gf_conn.get('GF_HOST', DB_HOST)
 GF_PORT         = gf_conn.get('GF_PORT')
 GF_PROTOCAL     = gf_conn.get('GF_PROTOCAL')
-GF_URL          = f"{GF_PROTOCAL}://{GF_HOST}:{GF_PORT}"
-# GF_URL          = f"{GF_PROTOCAL}://127.0.0.1:{GF_PORT}"
+# Leave GF_PORT empty in gf_conn.yaml when Grafana sits behind a proxy on the default port (no ":port" in the URL)
+GF_URL          = f"{GF_PROTOCAL}://{GF_HOST}" + (f":{GF_PORT}" if GF_PORT else "")
+# GF_URL         = f"{GF_PROTOCAL}://127.0.0.1:{GF_PORT}"
 GF_API_KEY      = gf_conn.get('GF_API_KEY')
 GF_USER         = gf_conn.get('GF_USER')
 GF_PASS         = gf_conn.get('GF_PASS')
