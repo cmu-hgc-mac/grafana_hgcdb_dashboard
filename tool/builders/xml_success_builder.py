@@ -1070,7 +1070,7 @@ class XMLSuccessBuilder:
                     "displayName": "module_no"
                 }
                 ],
-                "frozenColumns": {"left": 3}
+                "frozenColumns": {"left": 2}
             },
             "pluginVersion": "12.0.0",
             "targets": [

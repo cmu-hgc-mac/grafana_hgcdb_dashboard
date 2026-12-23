@@ -400,7 +400,8 @@ ORDER BY module_no DESC, mod_qc_no DESC"""
                                     "module_no": 0,
                                     "mod_qc_no": 1,
                                     "is_group_start": 2,
-                                    "module_name": 3
+                                    "module_name": 3,
+                                    "installation_status": 4
                                 }
                             }
                         }
@@ -413,6 +414,7 @@ ORDER BY module_no DESC, mod_qc_no DESC"""
                             "reducer": ["sum"],
                             "show": False
                         },
+                        "frozenColumns": {"left": 5},
                         "showHeader": True,
                         "sortBy": []
                     },
