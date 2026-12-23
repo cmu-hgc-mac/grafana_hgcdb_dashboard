@@ -999,3 +999,92 @@ ORDER BY 1;""",
                                     }
                                 ]
                             }
+
+    def iv_grade_matrix_panel(self, gridPos:dict, batch_only:bool) -> dict:
+        """Show the grades after IV scans for each module in a master table format. Each row is a module, each column is a scan."""
+        raw_sql = f"""
+        WITH latest_per_iter AS (
+            SELECT DISTINCT ON (module_name, iteration) module_name, station_name, iteration, grade
+            FROM module_iv_test
+            WHERE ((date_test + time_test) AT TIME ZONE '{TIME_ZONE}') BETWEEN $__timeFrom() AND $__timeTo()
+                 AND iteration IS NOT NULL
+                 AND ('${{batch_name}}' = '' OR batch_name ILIKE '%' || '${{batch_name}}' || '%')
+                 AND ('${{module_name}}' = '' OR module_name ILIKE '%' || '${{module_name}}' || '%')
+                 AND ('${{station_name}}' = '' OR station_name ILIKE '%' || '${{station_name}}' || '%')
+            ORDER BY module_name, iteration, mod_ivtest_no DESC
+        )
+        SELECT
+            station_name || '  ' || module_name AS module,
+            iteration AS iteration,
+            COALESCE(grade, '-') AS grade
+        FROM latest_per_iter
+        ORDER BY station_name, module_name, iteration;
+        """
+
+        grade_colors = {
+            'A': 'green',
+            'B': 'yellow',
+            'C': 'orange',
+            'F': 'red'
+        }
+
+        return {
+            "type": "table",
+            "title": "IV Grade after Each Scan",
+            "gridPos": gridPos,
+            "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": self.datasource_uid
+            },
+            "targets": [{
+                "datasource":{
+                    "type": "grafana-postgresql-datasource",
+                    "uid": self.datasource_uid
+                },
+                "editorMode": "code",
+                "format": "table",
+                "rawQuery": True,
+                "rawSql": raw_sql,
+                "refId": "A",
+            }],
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "align": "center",
+                        "cellOptions": {
+                            "type": "color-background"
+                        }
+                    },
+                    "mappings": [{
+                        "type": "value",
+                        "options": {
+                            g: {
+                                "color":c,
+                                "index": i
+                            }
+                            for i, (g, c) in enumerate(grade_colors.items())
+                        }
+                    }],
+                    "color": {
+                        "mode": "fixed",
+                        "fixedColor": "transparent"
+                    },
+                },
+                "overrides": [{
+                    "matcher": {
+                        "id": "byName",
+                        "options": "module\\iteration"
+                    },
+                    "properties": [
+                        {"id": "displayName", "value": "Station / Module"},
+                        {"id": "custom.align", "value": {"type": "auto"}},
+                        {"id": "custom.align", "value": "left"},
+                        {"id": "custom.width", "value": 280},
+                    ],
+                }],
+            },
+            "options": {
+                "showHeader": True,
+                "cellHeight": "sm"
+            },
+        }
