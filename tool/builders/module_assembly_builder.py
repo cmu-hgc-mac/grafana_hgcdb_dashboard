@@ -1094,7 +1094,8 @@ class ModuleAssemblyBuilder:
                     "show": False
                     },
                     "showHeader": True,
-                    "sortBy": []
+                    "sortBy": [],
+                    "frozenColumns": {"left": 3}
                 },
                 "pluginVersion": "12.0.0",
                 "targets": [
